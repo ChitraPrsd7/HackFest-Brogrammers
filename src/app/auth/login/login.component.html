@@ -50,20 +50,20 @@
 
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="gov-form" novalidate>
         
-        <!-- Email Input (No placeholder) -->
+        <!-- Email or Phone Input (No placeholder) -->
         <div class="gov-field-group" [class.field-error]="email.invalid && email.touched">
-          <label class="gov-label" for="email">कार्यालय ईमेल (Official Email)</label>
+          <label class="gov-label" for="email">कार्यालय ईमेल वा फोन नम्बर (Official Email or Phone Number)</label>
           <div class="gov-input-container">
             <input
               id="email"
-              type="email"
+              type="text"
               class="gov-input"
               formControlName="email"
-              autocomplete="email"
+              autocomplete="username"
             />
             <span class="input-glow-border"></span>
           </div>
-          <p class="gov-error-text" *ngIf="email.invalid && email.touched">Enter a valid official email address</p>
+          <p class="gov-error-text" *ngIf="email.invalid && email.touched">Email address or phone number is required</p>
         </div>
 
         <!-- Password Input (No placeholder) -->

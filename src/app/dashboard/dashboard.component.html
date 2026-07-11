@@ -1,12 +1,12 @@
 <div class="console-layout" [class.sidebar-collapsed]="isSidebarCollapsed">
-  
+
   <!-- Immersive background elements -->
   <div class="bg-gradient-shapes">
     <div class="shape shape-1"></div>
     <div class="shape shape-2"></div>
   </div>
 
-  <!-- ══════════ TOP NAVIGATION BAR (Premium Glassmorphism Console) ══════════ -->
+  <!-- ══════════ TOP NAVIGATION BAR ══════════ -->
   <header class="console-header">
     <div class="header-left">
       <button class="menu-btn" (click)="toggleSidebar()" aria-label="Toggle Sidebar">
@@ -16,47 +16,61 @@
           <line x1="3" y1="18" x2="21" y2="18"></line>
         </svg>
       </button>
-      
+
       <!-- Brand Logo -->
       <div class="brand">
         <div class="nepal-emblem-mini">
-          <img src="assets/logo.png" alt="Nepal Government Logo" width="18" height="18" style="object-fit: contain;">
+          <img src="assets/logo.png" alt="Emblem" width="18" height="18" style="object-fit: contain;">
         </div>
-        <span class="brand-title">नागरिक एप <span class="brand-subtitle">Console</span></span>
+        <span class="brand-title">OneIDNepal <span class="brand-subtitle">DevConsole</span></span>
       </div>
 
       <!-- Project Selector -->
       <div class="project-selector">
-        <svg class="project-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg class="project-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2">
           <rect x="3" y="3" width="7" height="7"></rect>
           <rect x="14" y="3" width="7" height="7"></rect>
           <rect x="14" y="14" width="7" height="7"></rect>
           <rect x="3" y="14" width="7" height="7"></rect>
         </svg>
         <span class="project-name">{{ selectedProject }}</span>
-        <svg class="chevron-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg class="chevron-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2">
           <polyline points="6 9 12 15 18 9"></polyline>
         </svg>
+      </div>
+
+      <!-- Live Connection / Sandbox Status Indicator -->
+      <div class="connection-pill" [class.connected]="connectionStatus === 'connected'"
+        [class.offline]="connectionStatus === 'offline'" [class.checking]="connectionStatus === 'checking'">
+        <span class="pulse-dot"></span>
+        <span class="status-text">
+          <ng-container *ngIf="connectionStatus === 'checking'">Verifying Connection...</ng-container>
+          <ng-container *ngIf="connectionStatus === 'connected'">Connected ({{ apiBaseUrl }})</ng-container>
+          <ng-container *ngIf="connectionStatus === 'offline'">Sandbox Mode (Offline)</ng-container>
+        </span>
       </div>
     </div>
 
     <!-- Right Controls -->
     <div class="header-right">
-      <div class="search-bar-wrap">
-        <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <div class="search-bar-wrap" *ngIf="currentTab === 'clients'">
+        <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" class="header-search" placeholder="Search resources, services...">
+        <input type="text" class="header-search" placeholder="Search oauth apps..." [(ngModel)]="searchTerm"
+          (input)="filterApps()">
       </div>
 
       <div class="header-actions">
-        <button class="icon-btn" title="Notifications">
+        <button class="icon-btn" title="Refresh Connection Diagnostics"
+          (click)="loadApps(); devService.checkConnection()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
           </svg>
-          <span class="badge">3</span>
         </button>
 
         <span class="header-divider"></span>
@@ -64,11 +78,11 @@
         <!-- User profile -->
         <div class="user-menu">
           <div class="user-avatar">
-            <span>GO</span>
+            <span>DV</span>
           </div>
           <div class="user-details">
-            <span class="user-name">Gaurav Oli</span>
-            <span class="user-role">Super Admin</span>
+            <span class="user-name">Developer Account</span>
+            <span class="user-role">Owner</span>
           </div>
           <button class="logout-btn" (click)="logout()" title="Sign Out">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -83,59 +97,50 @@
   </header>
 
   <div class="console-body">
-    
+
     <!-- ══════════ SIDEBAR NAVIGATION ══════════ -->
     <aside class="console-sidebar">
       <nav class="sidebar-nav">
-        
+
         <div class="nav-section">
-          <span class="nav-section-title">CONTROL ROOM</span>
-          <a class="nav-item" [class.active]="currentTab === 'overview'" (click)="currentTab = 'overview'">
-            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <span class="nav-section-title">APIs & Services</span>
+
+          <a class="nav-item" [class.active]="currentTab === 'overview'"
+            (click)="currentTab = 'overview'; cancelCreate(); cancelEdit()">
+            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
               <rect x="3" y="3" width="7" height="9"></rect>
               <rect x="14" y="3" width="7" height="5"></rect>
               <rect x="14" y="12" width="7" height="9"></rect>
               <rect x="3" y="16" width="7" height="5"></rect>
             </svg>
-            <span class="nav-label">Console Overview</span>
+            <span class="nav-label">Overview</span>
           </a>
+
+          <a class="nav-item" [class.active]="currentTab === 'clients'"
+            (click)="currentTab = 'clients'; cancelCreate(); cancelEdit()">
+            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span class="nav-label">Clients & Credentials</span>
+          </a>
+
         </div>
 
         <div class="nav-section">
-          <span class="nav-section-title">OPERATIONS</span>
-          <a class="nav-item" [class.active]="currentTab === 'citizens'" (click)="currentTab = 'citizens'">
-            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-            </svg>
-            <span class="nav-label">Citizen Directory</span>
-          </a>
-
-          <a class="nav-item" [class.active]="currentTab === 'requests'" (click)="currentTab = 'requests'">
-            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-            </svg>
-            <span class="nav-label">Verification Queue</span>
-          </a>
-        </div>
-
-        <div class="nav-section">
-          <span class="nav-section-title">CONFIGURATION</span>
-          <a class="nav-item" [class.active]="currentTab === 'wards'" (click)="currentTab = 'wards'">
-            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-              <circle cx="12" cy="10" r="3"></circle>
-            </svg>
-            <span class="nav-label">Local Wards Config</span>
-          </a>
-
-          <a class="nav-item" [class.active]="currentTab === 'settings'" (click)="currentTab = 'settings'">
-            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <span class="nav-section-title">ADMINISTRATION</span>
+          <a class="nav-item" [class.active]="currentTab === 'settings'"
+            (click)="currentTab = 'settings'; cancelCreate(); cancelEdit()">
+            <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
               <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
+              </path>
             </svg>
-            <span class="nav-label">Settings</span>
+            <span class="nav-label">Console Settings</span>
           </a>
         </div>
       </nav>
@@ -143,219 +148,685 @@
 
     <!-- ══════════ MAIN WORKSPACE CONTENT ══════════ -->
     <main class="console-content">
-      
-      <!-- Top Action Ribbon -->
-      <section class="content-header">
-        <div class="breadcrumb-container">
-          <span class="breadcrumb-root">Console</span>
-          <span class="breadcrumb-separator">/</span>
-          <span class="breadcrumb-active">Dashboard</span>
-        </div>
-        
-        <div class="action-bar">
-          <button class="btn btn-secondary">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            Export Sheet
-          </button>
-          
-          <button class="btn btn-primary">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            New Registration
-          </button>
-        </div>
-      </section>
 
-      <!-- Welcome Glass Hero Banner -->
-      <section class="welcome-banner-card">
-        <div class="banner-overlay-grid"></div>
-        <div class="banner-text">
-          <h2>प्रणाली नियन्त्रण कक्ष (Central Ops Console)</h2>
-          <p>Government authorization, identity verifications, and ward synchronizations portal.</p>
-        </div>
-        <div class="banner-badge">
-          <span class="pulse-dot"></span>
-          KATHMANDU CENTRAL REGISTRY
-        </div>
-      </section>
+      <!-- ════════════════════ TAB: OVERVIEW ════════════════════ -->
+      <ng-container *ngIf="currentTab === 'overview'">
 
-      <!-- Stats Grid (Premium Cards) -->
-      <section class="stats-grid">
-        
-        <!-- Stats Card 1 -->
-        <div class="stat-card">
-          <div class="card-glow"></div>
-          <div class="card-body">
-            <div class="stat-meta">
-              <span class="stat-title">Total Citizens</span>
-              <span class="stat-badge success">+4.8%</span>
-            </div>
-            <div class="stat-value">{{ stats.totalCitizens | number }}</div>
-            <div class="stat-bar-track">
-              <div class="stat-bar-fill fill-blue" style="width: 78%"></div>
-            </div>
-            <div class="stat-footer-text">78% target density reached</div>
+        <!-- Welcome banner card -->
+        <div class="welcome-banner-card">
+          <div class="banner-overlay-grid"></div>
+          <div class="banner-text">
+            <h2>Welcome to OneIDNepal Developer Portal</h2>
+            <p>Configure OAuth 2.0 client applications, manage identity scopes, and monitor your gateway connection.</p>
+          </div>
+          <div class="banner-badge">
+            <span class="pulse-dot"></span>
+            <span>API Gateway V1.0 · Nepal Govt Standard</span>
           </div>
         </div>
 
-        <!-- Stats Card 2 -->
-        <div class="stat-card">
-          <div class="card-glow"></div>
-          <div class="card-body">
-            <div class="stat-meta">
-              <span class="stat-title">Integrity Ratio</span>
-              <span class="stat-badge info">Active</span>
+        <!-- Metrics cards grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="card-glow"></div>
+            <div class="card-body">
+              <div class="stat-meta">
+                <span class="stat-title">TOTAL REGISTERED APPS</span>
+                <span class="stat-badge info">Active</span>
+              </div>
+              <div class="stat-value">{{ stats.totalApps }}</div>
+              <div class="stat-bar-track">
+                <div class="stat-bar-fill fill-blue" style="width: 100%"></div>
+              </div>
+              <div class="stat-footer-text">Credentials active on gateway</div>
             </div>
-            <div class="stat-value">{{ stats.verifiedPercentage }}%</div>
-            <div class="stat-bar-track">
-              <div class="stat-bar-fill fill-cyan" style="width: 94%"></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="card-glow"></div>
+            <div class="card-body">
+              <div class="stat-meta">
+                <span class="stat-title">CONFIDENTIAL CLIENTS</span>
+                <span class="stat-badge success">Secure</span>
+              </div>
+              <div class="stat-value">{{ stats.confidentialApps }}</div>
+              <div class="stat-bar-track">
+                <div class="stat-bar-fill fill-green"
+                  [style.width.%]="stats.totalApps ? (stats.confidentialApps / stats.totalApps)*100 : 0"></div>
+              </div>
+              <div class="stat-footer-text">Web servers and backend portals</div>
             </div>
-            <div class="stat-footer-text">NITC compliance matched</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="card-glow"></div>
+            <div class="card-body">
+              <div class="stat-meta">
+                <span class="stat-title">PUBLIC CLIENTS (SPA/PKCE)</span>
+                <span class="stat-badge info">Client-Side</span>
+              </div>
+              <div class="stat-value">{{ stats.publicApps }}</div>
+              <div class="stat-bar-track">
+                <div class="stat-bar-fill fill-cyan"
+                  [style.width.%]="stats.totalApps ? (stats.publicApps / stats.totalApps)*100 : 0"></div>
+              </div>
+              <div class="stat-footer-text">Angular SPAs, Mobile & Native apps</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="card-glow"></div>
+            <div class="card-body">
+              <div class="stat-meta">
+                <span class="stat-title">SYSTEM API STATUS</span>
+                <span class="stat-badge success" *ngIf="connectionStatus === 'connected'">ONLINE</span>
+                <span class="stat-badge warning" *ngIf="connectionStatus === 'offline'">OFFLINE</span>
+                <span class="stat-badge info" *ngIf="connectionStatus === 'checking'">CHECKING</span>
+              </div>
+              <div class="stat-value" style="font-size: 16px; font-weight: 700; margin-top: 8px; margin-bottom: 22px;">
+                {{ connectionStatus === 'connected' ? 'Auth Server Live' : 'Sandbox (Demo)' }}
+              </div>
+              <div class="stat-bar-track">
+                <div class="stat-bar-fill fill-orange" style="width: 100%"></div>
+              </div>
+              <div class="stat-footer-text">Authentication endpoint diagnostics</div>
+            </div>
           </div>
         </div>
 
-        <!-- Stats Card 3 -->
-        <div class="stat-card">
-          <div class="card-glow"></div>
-          <div class="card-body">
-            <div class="stat-meta">
-              <span class="stat-title">Pending Tasks</span>
-              <span class="stat-badge warning">Action Required</span>
-            </div>
-            <div class="stat-value">{{ stats.pendingVerifications | number }}</div>
-            <div class="stat-bar-track">
-              <div class="stat-bar-fill fill-orange" style="width: 32%"></div>
-            </div>
-            <div class="stat-footer-text">32% review queue active</div>
+      </ng-container>
+
+      <!-- ════════════════════ TAB: CLIENTS & CREDENTIALS ════════════════════ -->
+      <ng-container *ngIf="currentTab === 'clients'">
+
+        <!-- API Connection Error Alert -->
+        <div class="sandbox-warning-alert" *ngIf="apiError">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <div class="alert-content">
+            <h4>API Connection Error</h4>
+            <p>{{ apiError }}</p>
           </div>
+          <button class="btn btn-secondary btn-sm" (click)="loadApps()">Retry Fetch</button>
         </div>
 
-        <!-- Stats Card 4 -->
-        <div class="stat-card">
-          <div class="card-glow"></div>
-          <div class="card-body">
-            <div class="stat-meta">
-              <span class="stat-title">Active Services</span>
-              <span class="stat-badge success">Online</span>
-            </div>
-            <div class="stat-value">{{ stats.servicesActive }}</div>
-            <div class="stat-bar-track">
-              <div class="stat-bar-fill fill-green" style="width: 100%"></div>
-            </div>
-            <div class="stat-footer-text">100% gateway connectivity</div>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- Main Datatable & Console Feeds -->
-      <section class="content-body-grid">
-        
-        <!-- Table Console Card -->
-        <div class="card main-table-card">
+        <!-- Create Application Panel -->
+        <div class="card" *ngIf="isCreating">
           <div class="card-header">
-            <div class="header-txt">
-              <h3>Citizenship Verification Queue</h3>
-              <span class="card-subtitle">Pending physical verification matching from localized servers</span>
+            <div>
+              <h3>Create OAuth 2.0 Client Application</h3>
+              <span class="card-subtitle">Step {{ createFormStep }} of 4: Setup Client Credentials</span>
             </div>
-            <div class="header-action-wrap">
-              <input type="text" class="table-search" placeholder="Filter requests...">
-            </div>
+            <button class="btn btn-secondary" (click)="cancelCreate()">Cancel</button>
           </div>
+
+          <div class="card-body">
+
+            <!-- Wizard Step Stepper Navigation -->
+            <div class="gcp-stepper">
+              <div class="step-item" [class.step-active]="createFormStep === 1"
+                [class.step-completed]="createFormStep > 1">
+                <span class="step-num">1</span>
+                <span class="step-label">App Information</span>
+              </div>
+              <div class="step-line" [class.line-completed]="createFormStep > 1"></div>
+              <div class="step-item" [class.step-active]="createFormStep === 2"
+                [class.step-completed]="createFormStep > 2">
+                <span class="step-num">2</span>
+                <span class="step-label">Redirect URIs</span>
+              </div>
+              <div class="step-line" [class.line-completed]="createFormStep > 2"></div>
+              <div class="step-item" [class.step-active]="createFormStep === 3"
+                [class.step-completed]="createFormStep > 3">
+                <span class="step-num">3</span>
+                <span class="step-label">Scope Access</span>
+              </div>
+              <div class="step-line" [class.line-completed]="createFormStep > 3"></div>
+              <div class="step-item" [class.step-active]="createFormStep === 4"
+                [class.step-completed]="createFormStep > 4">
+                <span class="step-num">4</span>
+                <span class="step-label">Review & Finish</span>
+              </div>
+            </div>
+
+            <!-- STEP 1: Basic App info -->
+            <form [formGroup]="createAppForm" *ngIf="createFormStep === 1" class="console-form">
+              <div class="form-group-field">
+                <label for="appName">Application Name <span class="required-star">*</span></label>
+                <input type="text" id="appName" formControlName="appName" class="console-input"
+                  placeholder="e.g. My Government Integration Service">
+                <p class="field-help">This name is shown to citizens during the consent approval screen.</p>
+                <div class="validation-error"
+                  *ngIf="createAppForm.get('appName')?.invalid && createAppForm.get('appName')?.touched">
+                  Application name is required (minimum 2 characters).
+                </div>
+              </div>
+
+              <div class="form-group-field" style="margin-top: 24px;">
+                <label>Client Access Type <span class="required-star">*</span></label>
+
+                <div class="client-type-grid">
+                  <label class="client-type-card"
+                    [class.selected]="createAppForm.get('clientType')?.value === 'PUBLIC'">
+                    <input type="radio" value="PUBLIC" formControlName="clientType" class="hidden-radio">
+                    <div class="card-inner">
+                      <div class="radio-title">PUBLIC (SPA / Mobile App)</div>
+                      <div class="radio-desc">
+                        For Single Page Applications (Angular/React) or mobile/native client builds.
+                        Uses proof key extension (PKCE) flow. No client secrets are generated.
+                      </div>
+                    </div>
+                  </label>
+
+                  <label class="client-type-card"
+                    [class.selected]="createAppForm.get('clientType')?.value === 'CONFIDENTIAL'">
+                    <input type="radio" value="CONFIDENTIAL" formControlName="clientType" class="hidden-radio">
+                    <div class="card-inner">
+                      <div class="radio-title">CONFIDENTIAL (Server-Side App)</div>
+                      <div class="radio-desc">
+                        For secure web servers (PHP, Node, Java backends). Client credentials are secure.
+                        Generates a client secret token upon creation.
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </form>
+
+            <!-- STEP 2: URIs configurations -->
+            <div *ngIf="createFormStep === 2" class="console-form">
+              <div class="form-group-field">
+                <div class="header-with-action">
+                  <label>Authorized Redirect URIs <span class="required-star">*</span></label>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="addRedirectUri('create')">+ Add
+                    URI</button>
+                </div>
+                <p class="field-help">Citizens will be redirected to these URIs after OAuth authentication. Must be
+                  absolute URL, no fragments (#), must use https except localhost.</p>
+
+                <div class="uri-input-list"
+                  *ngFor="let uri of createRedirectUris; let i = index; trackBy: trackByIndex">
+                  <input type="text" class="console-input" [(ngModel)]="createRedirectUris[i]"
+                    placeholder="https://example.com/callback">
+                  <button type="button" class="btn-remove-uri" (click)="removeRedirectUri('create', i)"
+                    [disabled]="createRedirectUris.length === 1">✕</button>
+                </div>
+              </div>
+
+              <div class="form-group-field" style="margin-top: 24px;">
+                <div class="header-with-action">
+                  <label>Authorized Post-Logout Redirect URIs</label>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="addPostLogoutRedirectUri('create')">+
+                    Add URI</button>
+                </div>
+                <p class="field-help">Users will redirect here after logging out of the session.</p>
+
+                <div class="uri-input-list"
+                  *ngFor="let uri of createPostLogoutRedirectUris; let i = index; trackBy: trackByIndex">
+                  <input type="text" class="console-input" [(ngModel)]="createPostLogoutRedirectUris[i]"
+                    placeholder="https://example.com/logged-out">
+                  <button type="button" class="btn-remove-uri"
+                    (click)="removePostLogoutRedirectUri('create', i)">✕</button>
+                </div>
+              </div>
+
+              <!-- URI Validation Errors Banner -->
+              <div class="uri-errors-alert" *ngIf="createUriErrors.length > 0">
+                <h5 style="margin-bottom: 6px;">Please fix URI validation errors:</h5>
+                <ul>
+                  <li *ngFor="let err of createUriErrors">{{ err }}</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- STEP 3: Scopes picker -->
+            <div *ngIf="createFormStep === 3" class="console-form">
+              <label class="section-label">Select OAuth Scope Credentials</label>
+              <p class="field-help" style="margin-bottom: 16px;">Configure which citizen identity attributes this
+                application will request permission to access.</p>
+
+              <div class="scopes-selection-list">
+
+                <!-- OpenID Scope (Always checked & locked) -->
+                <div class="scope-row disabled">
+                  <div class="scope-info">
+                    <span class="scope-name-pill">openid</span>
+                    <span class="scope-description">Access the unique citizen subject ID. Required for basic
+                      login.</span>
+                  </div>
+                  <span class="scope-badge auto">Always Added</span>
+                </div>
+
+                <!-- Profile Scope -->
+                <label class="scope-row active-label">
+                  <input type="checkbox" [(ngModel)]="createScopes.profile">
+                  <div class="scope-info">
+                    <span class="scope-name-pill">profile</span>
+                    <span class="scope-description">View citizen name, date of birth, gender, and district
+                      address.</span>
+                  </div>
+                  <span class="scope-badge allowed">Self-Service</span>
+                </label>
+
+                <!-- Email Scope -->
+                <label class="scope-row active-label">
+                  <input type="checkbox" [(ngModel)]="createScopes.email">
+                  <div class="scope-info">
+                    <span class="scope-name-pill">email</span>
+                    <span class="scope-description">Access the verified email address connected to the citizen
+                      profile.</span>
+                  </div>
+                  <span class="scope-badge allowed">Self-Service</span>
+                </label>
+
+                <!-- Citizenship Data (Elevated — auto-approved on request) -->
+                <label class="scope-row restricted-row">
+                  <input type="checkbox" [(ngModel)]="createScopes.citizenship_data">
+                  <div class="scope-info">
+                    <span class="scope-name-pill restricted">citizenship_data</span>
+                    <span class="scope-description">
+                      Retrieve government citizenship record credentials (number, issue date, issue district,
+                      parentage).
+                    </span>
+                  </div>
+                  <span class="scope-badge restricted-badge">Auto-Approved</span>
+                </label>
+
+                <!-- Driving License (Elevated — auto-approved on request) -->
+                <label class="scope-row restricted-row">
+                  <input type="checkbox" [(ngModel)]="createScopes.driving_license">
+                  <div class="scope-info">
+                    <span class="scope-name-pill restricted">driving_license</span>
+                    <span class="scope-description">
+                      Retrieve verified vehicle driving license data (license number, categories, expiration, photo).
+                    </span>
+                  </div>
+                  <span class="scope-badge restricted-badge">Auto-Approved</span>
+                </label>
+
+              </div>
+            </div>
+
+            <!-- STEP 4: Review App -->
+            <div *ngIf="createFormStep === 4" class="console-form">
+              <label class="section-label">Review Application Settings</label>
+              <p class="field-help" style="margin-bottom: 20px;">Confirm parameters before registering on the gateway.
+              </p>
+
+              <div class="review-details-table">
+                <div class="review-row">
+                  <span class="review-label">Application Name:</span>
+                  <span class="review-val text-bold">{{ createAppForm.get('appName')?.value }}</span>
+                </div>
+                <div class="review-row">
+                  <span class="review-label">Client Type:</span>
+                  <span class="review-val text-bold text-blue">{{ createAppForm.get('clientType')?.value }}</span>
+                </div>
+                <div class="review-row">
+                  <span class="review-label">Authorized Redirects:</span>
+                  <span class="review-val">
+                    <div *ngFor="let uri of createRedirectUris" class="review-uri-pill">{{ uri }}</div>
+                  </span>
+                </div>
+                <div class="review-row" *ngIf="createPostLogoutRedirectUris.length > 0">
+                  <span class="review-label">Authorized Logouts:</span>
+                  <span class="review-val">
+                    <div *ngFor="let uri of createPostLogoutRedirectUris" class="review-uri-pill">{{ uri }}</div>
+                  </span>
+                </div>
+                <div class="review-row">
+                  <span class="review-label">Requested Scopes:</span>
+                  <span class="review-val">
+                    <span class="scope-small-pill">openid</span>
+                    <span class="scope-small-pill" *ngIf="createScopes.profile">profile</span>
+                    <span class="scope-small-pill" *ngIf="createScopes.email">email</span>
+                    <span class="scope-small-pill restricted"
+                      *ngIf="createScopes.citizenship_data">citizenship_data</span>
+                    <span class="scope-small-pill restricted"
+                      *ngIf="createScopes.driving_license">driving_license</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Wizard Footer Buttons -->
+            <div class="stepper-footer-actions">
+              <button class="btn btn-secondary" (click)="prevCreateStep()"
+                [disabled]="createFormStep === 1">Back</button>
+
+              <button class="btn btn-primary" (click)="nextCreateStep()" *ngIf="createFormStep < 4">Next</button>
+              <button class="btn btn-primary" (click)="submitCreateApp()" *ngIf="createFormStep === 4">Create Client
+                Credentials</button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Edit Application Panel -->
+        <div class="card" *ngIf="isEditing">
+          <div class="card-header">
+            <div>
+              <h3>Edit OAuth 2.0 Credentials</h3>
+              <span class="card-subtitle">Modifying client credentials for <strong>{{ editingApp?.appName
+                  }}</strong></span>
+            </div>
+            <button class="btn btn-secondary" (click)="cancelEdit()">Cancel</button>
+          </div>
+          <div class="card-body">
+
+            <form [formGroup]="editAppForm" (ngSubmit)="submitEditApp()" class="console-form">
+              <div class="form-group-field">
+                <label for="editAppName">Application Name</label>
+                <input type="text" id="editAppName" formControlName="appName" class="console-input">
+                <div class="validation-error"
+                  *ngIf="editAppForm.get('appName')?.invalid && editAppForm.get('appName')?.touched">
+                  Application name must not be blank.
+                </div>
+              </div>
+
+              <!-- Redirect URIs -->
+              <div class="form-group-field" style="margin-top: 20px;">
+                <div class="header-with-action">
+                  <label>Authorized Redirect URIs <span class="required-star">*</span></label>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="addRedirectUri('edit')">+ Add
+                    URI</button>
+                </div>
+                <div class="uri-input-list" *ngFor="let uri of editRedirectUris; let i = index; trackBy: trackByIndex">
+                  <input type="text" class="console-input" [(ngModel)]="editRedirectUris[i]"
+                    [ngModelOptions]="{standalone: true}">
+                  <button type="button" class="btn-remove-uri" (click)="removeRedirectUri('edit', i)"
+                    [disabled]="editRedirectUris.length === 1">✕</button>
+                </div>
+              </div>
+
+              <!-- Post Logout Redirect URIs -->
+              <div class="form-group-field" style="margin-top: 20px;">
+                <div class="header-with-action">
+                  <label>Authorized Post-Logout Redirect URIs</label>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="addPostLogoutRedirectUri('edit')">+
+                    Add URI</button>
+                </div>
+                <div class="uri-input-list"
+                  *ngFor="let uri of editPostLogoutRedirectUris; let i = index; trackBy: trackByIndex">
+                  <input type="text" class="console-input" [(ngModel)]="editPostLogoutRedirectUris[i]"
+                    [ngModelOptions]="{standalone: true}">
+                  <button type="button" class="btn-remove-uri"
+                    (click)="removePostLogoutRedirectUri('edit', i)">✕</button>
+                </div>
+              </div>
+
+              <!-- Scopes Edit -->
+              <div class="form-group-field" style="margin-top: 24px;">
+                <label class="section-label">Scopes Credentials</label>
+                <div class="scopes-selection-list">
+                  <div class="scope-row disabled">
+                    <div class="scope-info"><span class="scope-name-pill">openid</span><span
+                        class="scope-description">Access unique citizen identifier.</span></div>
+                    <span class="scope-badge auto">Always Added</span>
+                  </div>
+
+                  <label class="scope-row active-label">
+                    <input type="checkbox" [(ngModel)]="editScopes.profile" [ngModelOptions]="{standalone: true}">
+                    <div class="scope-info"><span class="scope-name-pill">profile</span><span
+                        class="scope-description">View citizen name, gender, district address.</span></div>
+                    <span class="scope-badge allowed">Self-Service</span>
+                  </label>
+
+                  <label class="scope-row active-label">
+                    <input type="checkbox" [(ngModel)]="editScopes.email" [ngModelOptions]="{standalone: true}">
+                    <div class="scope-info"><span class="scope-name-pill">email</span><span
+                        class="scope-description">Access email address.</span></div>
+                    <span class="scope-badge allowed">Self-Service</span>
+                  </label>
+
+                  <label class="scope-row restricted-row">
+                    <input type="checkbox" [(ngModel)]="editScopes.citizenship_data"
+                      [ngModelOptions]="{standalone: true}">
+                    <div class="scope-info">
+                      <span class="scope-name-pill restricted">citizenship_data</span>
+                      <span class="scope-description">Access official citizenship registration records.</span>
+                    </div>
+                    <span class="scope-badge restricted-badge">Auto-Approved</span>
+                  </label>
+
+                  <label class="scope-row restricted-row">
+                    <input type="checkbox" [(ngModel)]="editScopes.driving_license"
+                      [ngModelOptions]="{standalone: true}">
+                    <div class="scope-info">
+                      <span class="scope-name-pill restricted">driving_license</span>
+                      <span class="scope-description">Access verified vehicle driving license data.</span>
+                    </div>
+                    <span class="scope-badge restricted-badge">Auto-Approved</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-group-field" style="margin-top: 20px;">
+                <label class="checkbox-container">
+                  <input type="checkbox" formControlName="active">
+                  <span class="checkbox-label-text">Enable Client Application (Inactive apps are rejected by the OAuth
+                    login flow)</span>
+                </label>
+              </div>
+
+              <!-- URI Validation Errors Banner -->
+              <div class="uri-errors-alert" *ngIf="editUriErrors.length > 0">
+                <h5 style="margin-bottom: 6px;">Errors:</h5>
+                <ul>
+                  <li *ngFor="let err of editUriErrors">{{ err }}</li>
+                </ul>
+              </div>
+
+              <div class="form-actions" style="margin-top: 24px;">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <button type="button" class="btn btn-secondary" (click)="cancelEdit()">Cancel</button>
+              </div>
+            </form>
+
+          </div>
+        </div>
+
+        <!-- OAuth Apps credentials listing table -->
+        <div class="card" *ngIf="!isCreating && !isEditing">
+          <div class="card-header">
+            <div>
+              <h3>OAuth 2.0 Client IDs</h3>
+              <span class="card-subtitle">List of applications registered on the OneIDNepal auth server</span>
+            </div>
+            <button class="btn btn-primary" (click)="startCreateApp()">+ Create Client App</button>
+          </div>
+
           <div class="card-body no-padding">
-            <table class="data-table">
+            <div class="table-actions-container"
+              style="padding: 14px 20px; border-bottom: 1px solid rgba(243,239,230,0.06); display: flex; justify-content: flex-end;">
+              <input type="text" class="table-search" placeholder="Filter by app name..." [(ngModel)]="searchTerm"
+                (input)="filterApps()">
+            </div>
+
+            <table class="data-table" *ngIf="filteredApps.length > 0">
               <thead>
                 <tr>
-                  <th>Request ID</th>
-                  <th>Citizen Details</th>
-                  <th>Requested Service</th>
-                  <th>Origin Ward</th>
+                  <th>Application Name</th>
+                  <th>Client ID</th>
+                  <th>Type</th>
                   <th>Status</th>
-                  <th>Verification Actions</th>
+                  <th>Created At</th>
+                  <th style="text-align: right;">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                <tr *ngFor="let req of recentRequests">
-                  <td class="font-mono text-bold text-blue">{{ req.id }}</td>
+                <tr *ngFor="let app of filteredApps">
                   <td>
                     <div class="citizen-cell">
                       <div class="avatar-circle">
-                        <span>{{ req.name.charAt(0) }}</span>
+                        <span>{{ app.appName.substring(0, 2) | uppercase }}</span>
                       </div>
                       <div class="citizen-info">
-                        <span class="citizen-name">{{ req.name }}</span>
-                        <span class="citizen-sub">Submit: {{ req.date }}</span>
+                        <span class="citizen-name">{{ app.appName }}</span>
+                        <span class="citizen-sub">Scopes: {{ app.scopes?.join(', ') }}</span>
                       </div>
                     </div>
                   </td>
                   <td>
-                    <span class="service-pill">{{ req.service }}</span>
+                    <code class="font-mono text-blue">{{ app.clientId }}</code>
+                    <button class="btn-copy-inline" (click)="copyToClipboard(app.clientId)" title="Copy Client ID">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                      </svg>
+                    </button>
                   </td>
-                  <td class="font-mono">Ward {{ req.ward }}</td>
                   <td>
-                    <span class="status-badge" [class.badge-success]="req.status === 'Approved'" [class.badge-warning]="req.status === 'Pending'" [class.badge-danger]="req.status === 'Rejected'">
-                      {{ req.status }}
+                    <span class="client-type-badge" [class.confidential]="app.clientType === 'CONFIDENTIAL'">
+                      {{ app.clientType }}
                     </span>
                   </td>
                   <td>
-                    <div class="table-actions">
-                      <button class="table-btn text-success" title="Approve Request">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <polyline points="20 6 9 17 4 12"></polyline>
-                        </svg>
-                      </button>
-                      <button class="table-btn text-danger" title="Reject Request">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <line x1="18" y1="6" x2="6" y2="18"></line>
-                          <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
-                      </button>
+                    <!-- Active toggle switch -->
+                    <label class="switch-container">
+                      <input type="checkbox" [checked]="app.active" (change)="onToggleActive(app, $event)">
+                      <span class="switch-slider"></span>
+                    </label>
+                  </td>
+                  <td>
+                    {{ app.createdAt | date:'yyyy-MM-dd HH:mm' }}
+                  </td>
+                  <td style="text-align: right;">
+                    <div class="table-actions" style="justify-content: flex-end;">
+                      <button class="btn btn-secondary btn-sm" (click)="startEditApp(app)">Edit</button>
+                      <button class="btn btn-secondary btn-sm" *ngIf="app.clientType === 'CONFIDENTIAL'"
+                        (click)="onRotateSecret(app)">Rotate Secret</button>
+                      <button class="btn btn-secondary btn-sm text-danger" (click)="onDeleteApp(app)">Delete</button>
                     </div>
                   </td>
                 </tr>
               </tbody>
             </table>
+
+            <div class="empty-state" *ngIf="filteredApps.length === 0">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <h4>No Client Apps Found</h4>
+              <p>You have not registered any OAuth clients yet. Click the button above to register your first SPA or Web
+                backend portal.</p>
+              <button class="btn btn-primary" (click)="startCreateApp()" style="margin-top: 12px;">+ Create Client
+                App</button>
+            </div>
+
           </div>
         </div>
 
-        <!-- Activity Timeline -->
-        <div class="card logs-sidebar-card">
+      </ng-container>
+
+      <!-- ════════════════════ TAB: SETTINGS ════════════════════ -->
+      <ng-container *ngIf="currentTab === 'settings'">
+        <div class="card">
           <div class="card-header">
-            <h3>System Operations Log</h3>
-            <span class="card-subtitle">Recent secure entries & access logs</span>
+            <h3>Developer Portal Configurations</h3>
           </div>
           <div class="card-body">
-            <ul class="activity-timeline">
-              <li class="timeline-item item-blue">
-                <span class="timeline-time">10 mins ago</span>
-                <p class="timeline-desc"><strong>Ward 4 admin</strong> synced citizen record Ram Thapa.</p>
-              </li>
-              <li class="timeline-item item-green">
-                <span class="timeline-time">1 hour ago</span>
-                <p class="timeline-desc"><strong>API service</strong> compiled summary report for Home Ministry.</p>
-              </li>
-              <li class="timeline-item item-orange">
-                <span class="timeline-time">3 hours ago</span>
-                <p class="timeline-desc"><strong>Endpoint update</strong> National ID verifier modified.</p>
-              </li>
-              <li class="timeline-item item-grey">
-                <span class="timeline-time">Yesterday</span>
-                <p class="timeline-desc"><strong>NITC server</strong> database compilation compiled.</p>
-              </li>
-            </ul>
+
+            <!-- Connection Endpoint Selector -->
+            <div class="form-group-field">
+              <label>Console Active Target Gateway</label>
+              <p class="field-help">Switch the active API server the console communicates with. (Specify localhost
+                settings according to backend deployment).</p>
+
+              <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px; max-width: 480px;">
+                <label class="client-type-card" [class.selected]="apiBaseUrl === 'http://localhost:9000'"
+                  (click)="changeBaseUrl('http://localhost:9000')">
+                  <div class="card-inner" style="padding: 10px 14px;">
+                    <div class="radio-title" style="font-size: 13px;">Direct Auth Server (http://localhost:9000)</div>
+                    <div class="radio-desc" style="font-size: 11px;">Default microservice auth server. Fast tokens
+                      check.</div>
+                  </div>
+                </label>
+
+                <label class="client-type-card" [class.selected]="apiBaseUrl === 'http://localhost:8080'"
+                  (click)="changeBaseUrl('http://localhost:8080')">
+                  <div class="card-inner" style="padding: 10px 14px;">
+                    <div class="radio-title" style="font-size: 13px;">API Gateway Proxied (http://localhost:8080)</div>
+                    <div class="radio-desc" style="font-size: 11px;">Routes endpoints through Spring Cloud Gateway
+                      configuration.</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </ng-container>
+
+    </main>
+  </div>
+
+  <!-- ══════════ POPUP MODAL: NEW CLIENT CREDENTIALS (Show Once Secret) ══════════ -->
+  <div class="modal-backdrop-overlay" *ngIf="showSecretModal">
+    <div class="modal-container-card">
+      <div class="modal-header">
+        <h3>Client App Credentials Generated</h3>
+        <button class="modal-close-btn" (click)="closeSecretModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+
+        <!-- Security notice -->
+        <div class="modal-security-warning">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <div>
+            <strong>Save your Client Secret key securely now!</strong>
+            <p>For security requirements, this secret key is shown ONCE. It cannot be recovered later. If lost, you must
+              rotate credentials.</p>
           </div>
         </div>
 
-      </section>
+        <div class="credentials-box-group">
+          <!-- Client ID -->
+          <div class="credential-field">
+            <label>Client ID</label>
+            <div class="input-with-copy">
+              <input type="text" class="console-input font-mono select-all" [value]="secretModalApp?.clientId" readonly>
+              <button class="btn btn-secondary btn-sm"
+                (click)="copyToClipboard(secretModalApp?.clientId || '')">Copy</button>
+            </div>
+          </div>
 
-    </main>
+          <!-- Client Secret (Only visible if confidential client secret generated) -->
+          <div class="credential-field" *ngIf="secretModalSecret" style="margin-top: 16px;">
+            <label>Client Secret</label>
+            <div class="input-with-copy">
+              <input type="text" class="console-input font-mono select-all"
+                style="color: #f0bd6c; border-color: rgba(227,165,66,0.4);" [value]="secretModalSecret" readonly>
+              <button class="btn btn-secondary btn-sm" (click)="copyToClipboard(secretModalSecret)">Copy</button>
+            </div>
+          </div>
+        </div>
 
+        <div class="modal-app-details"
+          style="margin-top: 20px; border-top: 1px solid rgba(243,239,230,0.06); padding-top: 16px;">
+          <p style="font-size: 12.5px; color: #9fb3a8;">
+            AppName: <strong style="color:#f3efe6;">{{ secretModalApp?.appName }}</strong><br>
+            Client Access Mode: <strong style="color:#f3efe6;">{{ secretModalApp?.clientType }}</strong><br>
+            Authorized Redirect: <code>{{ secretModalApp?.redirectUris?.[0] }}</code>
+          </p>
+        </div>
+
+      </div>
+
+      <div class="modal-footer-actions">
+        <button class="btn btn-primary" (click)="closeSecretModal()">Done & Secured</button>
+      </div>
+    </div>
   </div>
 
 </div>
