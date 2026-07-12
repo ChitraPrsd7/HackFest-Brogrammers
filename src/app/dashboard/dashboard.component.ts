@@ -87,9 +87,9 @@ export class DashboardComponent implements OnInit {
   createScopes = {
     openid: true, // auto-added, always true
     profile: true,
-    email: false,
+    // email: false,
     citizenship_data: false,
-    driving_license: false
+   nid_data: false
   };
 
   // App Editing Form State
@@ -101,9 +101,9 @@ export class DashboardComponent implements OnInit {
   editScopes = {
     openid: true,
     profile: false,
-    email: false,
+    // email: false,
     citizenship_data: false,
-    driving_license: false
+   nid_data: false
   };
 
   // Secret display details after creation or rotation
@@ -201,9 +201,9 @@ export class DashboardComponent implements OnInit {
     this.createScopes = {
       openid: true,
       profile: true,
-      email: false,
+      // email: false,
       citizenship_data: false,
-      driving_license: false
+     nid_data: false
     };
     this.createUriErrors = [];
   }
@@ -301,9 +301,9 @@ export class DashboardComponent implements OnInit {
     // Scopes array mapping
     const scopesList: string[] = ['openid'];
     if (this.createScopes.profile) scopesList.push('profile');
-    if (this.createScopes.email) scopesList.push('email');
+    // if (this.createScopes.email) scopesList.push('email');
     if (this.createScopes.citizenship_data) scopesList.push('citizenship_data');
-    if (this.createScopes.driving_license) scopesList.push('driving_license');
+    if (this.createScopes.nid_data) scopesList.push('nid_data');
 
     const newAppReq: CreateAppRequest = {
       appName: appName.trim(),
@@ -368,9 +368,9 @@ export class DashboardComponent implements OnInit {
     this.editScopes = {
       openid: true,
       profile: appScopes.includes('profile'),
-      email: appScopes.includes('email'),
+      // email: appScopes.includes('email'),
       citizenship_data: appScopes.includes('citizenship_data'),
-      driving_license: appScopes.includes('driving_license')
+     nid_data: appScopes.includes('driving_license')
     };
     
     this.editUriErrors = [];
@@ -417,9 +417,9 @@ export class DashboardComponent implements OnInit {
 
     const scopesList: string[] = ['openid'];
     if (this.editScopes.profile) scopesList.push('profile');
-    if (this.editScopes.email) scopesList.push('email');
+    // if (this.editScopes.email) scopesList.push('email');
     if (this.editScopes.citizenship_data) scopesList.push('citizenship_data');
-    if (this.editScopes.driving_license) scopesList.push('driving_license');
+    if (this.editScopes.nid_data) scopesList.push('nid_data');
 
     const updateReq: UpdateAppRequest = {
       appName: appName.trim(),

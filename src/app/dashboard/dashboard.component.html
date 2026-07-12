@@ -408,11 +408,11 @@
                     <span class="scope-description">View citizen name, date of birth, gender, and district
                       address.</span>
                   </div>
-                  <span class="scope-badge allowed">Self-Service</span>
+                  <!-- <span class="scope-badge allowed">Self-Service</span> -->
                 </label>
 
                 <!-- Email Scope -->
-                <label class="scope-row active-label">
+                <!-- <label class="scope-row active-label">
                   <input type="checkbox" [(ngModel)]="createScopes.email">
                   <div class="scope-info">
                     <span class="scope-name-pill">email</span>
@@ -420,7 +420,7 @@
                       profile.</span>
                   </div>
                   <span class="scope-badge allowed">Self-Service</span>
-                </label>
+                </label> -->
 
                 <!-- Citizenship Data (Elevated — auto-approved on request) -->
                 <label class="scope-row restricted-row">
@@ -432,19 +432,19 @@
                       parentage).
                     </span>
                   </div>
-                  <span class="scope-badge restricted-badge">Auto-Approved</span>
+                  <!-- <span class="scope-badge restricted-badge">Auto-Approved</span> -->
                 </label>
 
                 <!-- Driving License (Elevated — auto-approved on request) -->
                 <label class="scope-row restricted-row">
-                  <input type="checkbox" [(ngModel)]="createScopes.driving_license">
+                  <input type="checkbox" [(ngModel)]="createScopes.nid_data">
                   <div class="scope-info">
-                    <span class="scope-name-pill restricted">driving_license</span>
+                    <span class="scope-name-pill restricted">nid_data</span>
                     <span class="scope-description">
-                      Retrieve verified vehicle driving license data (license number, categories, expiration, photo).
+                      Retrieve verified nid data (nid number, categories, expiration, photo).
                     </span>
                   </div>
-                  <span class="scope-badge restricted-badge">Auto-Approved</span>
+                  <!-- <span class="scope-badge restricted-badge">Auto-Approved</span> -->
                 </label>
 
               </div>
@@ -482,11 +482,11 @@
                   <span class="review-val">
                     <span class="scope-small-pill">openid</span>
                     <span class="scope-small-pill" *ngIf="createScopes.profile">profile</span>
-                    <span class="scope-small-pill" *ngIf="createScopes.email">email</span>
+                    <!-- <span class="scope-small-pill" *ngIf="createScopes.email">email</span> -->
                     <span class="scope-small-pill restricted"
                       *ngIf="createScopes.citizenship_data">citizenship_data</span>
                     <span class="scope-small-pill restricted"
-                      *ngIf="createScopes.driving_license">driving_license</span>
+                      *ngIf="createScopes.nid_data">nid_data</span>
                   </span>
                 </div>
               </div>
@@ -572,15 +572,15 @@
                     <input type="checkbox" [(ngModel)]="editScopes.profile" [ngModelOptions]="{standalone: true}">
                     <div class="scope-info"><span class="scope-name-pill">profile</span><span
                         class="scope-description">View citizen name, gender, district address.</span></div>
-                    <span class="scope-badge allowed">Self-Service</span>
+                    <!-- <span class="scope-badge allowed">Self-Service</span> -->
                   </label>
 
-                  <label class="scope-row active-label">
+                  <!-- <label class="scope-row active-label">
                     <input type="checkbox" [(ngModel)]="editScopes.email" [ngModelOptions]="{standalone: true}">
                     <div class="scope-info"><span class="scope-name-pill">email</span><span
                         class="scope-description">Access email address.</span></div>
                     <span class="scope-badge allowed">Self-Service</span>
-                  </label>
+                  </label> -->
 
                   <label class="scope-row restricted-row">
                     <input type="checkbox" [(ngModel)]="editScopes.citizenship_data"
@@ -593,10 +593,10 @@
                   </label>
 
                   <label class="scope-row restricted-row">
-                    <input type="checkbox" [(ngModel)]="editScopes.driving_license"
+                    <input type="checkbox" [(ngModel)]="editScopes.nid_data"
                       [ngModelOptions]="{standalone: true}">
                     <div class="scope-info">
-                      <span class="scope-name-pill restricted">driving_license</span>
+                      <span class="scope-name-pill restricted">nid_data</span>
                       <span class="scope-description">Access verified vehicle driving license data.</span>
                     </div>
                     <span class="scope-badge restricted-badge">Auto-Approved</span>
